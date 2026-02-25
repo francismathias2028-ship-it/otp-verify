@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>OTP Verify</title>
+  <style>
+    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background: #f0f2f5; }
+    .container { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; }
+    input { padding: 10px; font-size: 1.2rem; width: 200px; text-align: center; margin: 10px 0; }
+    button { padding: 10px 20px; font-size: 1rem; background: #0070f3; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    #msg { margin-top: 15px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>🔐 Enter OTP</h2>
+    <input type="text" id="otp" maxlength="6" placeholder="123456" inputmode="numeric" />
+    <br />
+    <button onclick="verifyOTP()">Verify</button>
+    <div id="msg"></div>
+  </div>
+
+  <script>
+    async function verifyOTP() {
+      const otp = document.getElementById('otp').value;
+      const msg = document.getElementById('msg');
+      msg.textContent = '⏳ Verifying...';
+      
+      try {
+        const res = await fetch('/api/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ otp })
+        });
+        const data = await res.json();
+        
+        if (data.success) {
+          msg.textContent = '✅ ' + data.message;
+          msg.style.color = 'green';
+        } else {
+          msg.textContent = '❌ ' + data.message;
+          msg.style.color = 'red';
+        }
+      } catch (e) {
+        msg.textContent = '⚠️ Network Error';
+        msg.style.color = 'red';
+      }
+    }
+  </script>
+</body>
+</html>
